@@ -395,6 +395,10 @@ window.staffAuth = {role:'viewer'};
             }
         }).observe(el('google-signin-zone'));
         new ResizeObserver(()=>updateTvDisplay()).observe(el('tv-tasks-container'));
+        el('about-open').onclick=()=>{
+            el('about-dialog').showModal();
+            fetch('/api/health').then(r=>r.json()).then(data=>safeSetText('about-version',data.version)).catch(()=>{});
+        };
         setInterval(()=>{if(currentView==='tv'&&tvPages>1&&!document.hidden){tvPage=(tvPage+1)%tvPages;updateTvDisplay();}},15000);
         setInterval(()=>{updateTvDisplay();if(currentView==='admin')renderAdminTasks();},30000);
         setInterval(refreshStaffSession,60000);

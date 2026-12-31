@@ -1,14 +1,17 @@
 <div align="center">
 
-# Smart Display System
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/lockup-dark.svg">
+  <img src="assets/brand/lockup-light.svg" width="440" alt="Smart Display System">
+</picture>
 
 **A live task board for the screens you already own.**
 
 Self-hosted digital signage for offices, schools, labs and shared spaces. Publish tasks, announcements, images and short videos from a protected admin panel; TV and browser viewers update automatically.
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white) ![SSE](https://img.shields.io/badge/Live-SSE-6D28D9) ![License](https://img.shields.io/badge/License-MIT-16a34a)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white) ![SSE](https://img.shields.io/badge/Live-SSE-6D28D9) ![License](https://img.shields.io/badge/License-MIT-16a34a) ![Version](https://img.shields.io/badge/Version-0.1.0-381565)
 
-[Getting started](#quick-start) · [Features](#features) · [Architecture](docs/architecture.mermaid) · [Requirements](docs/REQUIREMENTS.md) · [Contributing](#contributing)
+[Getting started](#quick-start) · [Features](#features) · [Architecture](docs/architecture.mermaid) · [Requirements](docs/REQUIREMENTS.md) · [Changelog](CHANGELOG.md) · [Contributing](#contributing)
 
 </div>
 
@@ -126,6 +129,8 @@ In the task editor, leave the optional visibility fields empty to display a pend
 
 A new instance includes a placeholder logo. An authorized Editor can upload a logo through the app. The site title can be set with `--site-name` and is stored in private instance configuration, not in tracked HTML. The default visual palette is a starting theme, not an organization identity.
 
+The product's own mark appears only in the browser tab and the **About** window, which also shows the running version. The board never shows it. The files are in the [brand kit](assets/brand/README.md).
+
 Do not reuse any real organization's staff emails, data, tunnel credentials or assets. Configuration, task records and uploads belong in ignored `.data/`.
 
 ## Project layout
@@ -137,6 +142,7 @@ index.html              Browser UI, TV view and management panels
 upgrade.js              Management dialogs and adaptive TV rendering
 upgrade.css             Responsive styles and themes
 scripts/first_run.py    Initial instance setup
+assets/brand/           Product mark, favicon, wordmark, colours
 tests/                  Isolated smoke tests
 docs/                   Architecture, setup, verification, requirements
 .data/                  Created locally; never commit

@@ -24,7 +24,8 @@ jobs:
           python scripts/check_inline_js.py
 
   browser:
-    runs-on: ubuntu-latest
+    # The pinned Playwright does not support newer Ubuntu images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4

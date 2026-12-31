@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Smart Display System">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c1d8a"/><stop offset="1" stop-color="#210b3e"/></linearGradient>
+  </defs>
+  <rect x="0" y="12" width="256" height="184" rx="40" fill="url(#screen)"/>
+  <rect x="26" y="38" width="104" height="132" rx="16" fill="#f2b629"/>
+  <rect x="150" y="38" width="80" height="58" rx="14" fill="#ffffff"/>
+  <rect x="150" y="112" width="80" height="58" rx="14" fill="#b79be0"/>
+  <rect x="64" y="216" width="128" height="28" rx="14" fill="#f2b629"/>
+</svg>

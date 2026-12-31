@@ -1,4 +1,4 @@
-"""Project-local application server for smartdisplay.com.
+"""Application server for Smart Display System.
 
 SQLite is the durable application source of truth and SSE broadcasts committed
 changes. Project-local Google authentication and Pillow validate identity/media.
@@ -22,9 +22,19 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import security
+
+__version__ = "0.1.0"
 DB_PATH = ROOT / ".data" / "smartdisplay.db"
 LOG_PATH = ROOT / ".logs" / "application-server.log"
 SOURCE_FILE = ROOT / "index.html"
+# Only these project files are public; every other path returns 404.
+STATIC_FILES = {
+    "/upgrade.js": ("upgrade.js", "text/javascript; charset=utf-8"),
+    "/upgrade.css": ("upgrade.css", "text/css; charset=utf-8"),
+    "/favicon.ico": ("assets/brand/favicon.ico", "image/x-icon"),
+    "/favicon.svg": ("assets/brand/favicon.svg", "image/svg+xml"),
+    "/brand/lockup-dark.svg": ("assets/brand/lockup-dark.svg", "image/svg+xml"),
+}
 DAYS = ("Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
 PRIORITIES = ("Normal", "Important", "Urgent")
 STATUSES = ("pending", "completed")
@@ -258,7 +268,7 @@ def commit_mutation(operation: str, work) -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "smartdisplay-app/1.0"
+    server_version = f"smartdisplay-app/{__version__}"
 
     def setup(self):
         super().setup()
@@ -309,16 +319,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(security.auth_state(self))
             elif path.startswith('/api/media/'):
                 security.serve_media(self, path.removeprefix('/api/media/'))
-            elif path in ('/upgrade.js', '/upgrade.css'):
-                body = (ROOT / path[1:]).read_bytes()
+            elif path in STATIC_FILES:
+                filename, content_type = STATIC_FILES[path]
+                body = (ROOT / filename).read_bytes()
                 self.send_response(200)
-                self.send_header('Content-Type', 'text/javascript; charset=utf-8' if path.endswith('.js') else 'text/css; charset=utf-8')
+                self.send_header('Content-Type', content_type)
                 self.send_header('Cache-Control', 'no-cache')
                 self.send_header('Content-Length', str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/api/health":
-                self.send_json({"ok": True, "database": str(DB_PATH.name)})
+                self.send_json({"ok": True, "version": __version__, "database": str(DB_PATH.name)})
             elif path == "/api/events":
                 self.handle_events()
             else:
@@ -508,6 +519,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=f"Smart Display System {__version__}")
     parser.add_argument("--port", type=int, default=8787)
     args = parser.parse_args()
     initialise_database()
