@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -24,6 +25,7 @@ def main() -> None:
         workspace = Path(temp)
         for filename in ("app.py", "security.py", "index.html", "upgrade.js", "upgrade.css"):
             shutil.copy2(ROOT / filename, workspace / filename)
+        shutil.copytree(ROOT / "assets", workspace / "assets")
         (workspace / "scripts").mkdir()
         shutil.copy2(ROOT / "scripts/first_run.py", workspace / "scripts/first_run.py")
         subprocess.run([sys.executable, str(workspace / "scripts/first_run.py"),
@@ -40,7 +42,7 @@ def main() -> None:
             ("Not started", "general", future, None),
             ("Already expired", "general", None, expired),
         ]
-        with sqlite3.connect(workspace / ".data/smartdisplay.db") as conn:
+        with closing(sqlite3.connect(workspace / ".data/smartdisplay.db")) as conn, conn:
             for title, channel, visible_from, visible_until in records:
                 conn.execute("""INSERT INTO tasks
                     (day,title,dept,priority,task_time,description,image_url,status,
@@ -113,6 +115,24 @@ def main() -> None:
                             raise AssertionError(f"Browser JavaScript errors: {errors}")
                         page.close()
 
+                    page = browser.new_page(viewport={"width": 1440, "height": 900})
+                    page.goto(url, wait_until="domcontentloaded")
+                    page.wait_for_function("document.title==='Demo Display'", timeout=12000)
+                    for language in ("ar", "ms", "en"):
+                        page.evaluate("code => setLanguage(code)", language)
+                        if page.locator("#txt-app-title").inner_text() != "Demo Display":
+                            raise AssertionError(f"Site name lost after switching to {language}")
+                    page.locator("#about-open").click()
+                    page.wait_for_function(
+                        "/^0\\.\\d+\\.\\d+$/.test(document.querySelector('#about-version').textContent)", timeout=5000)
+                    if not page.evaluate("document.querySelector('.about-brand img').naturalWidth"):
+                        raise AssertionError("About logo did not load")
+                    page.screenshot(path=str(ARTIFACTS / "about.png"))
+                    page.locator("#about-close").click()
+                    if page.locator("#about-dialog").is_visible():
+                        raise AssertionError("About window did not close")
+                    page.close()
+
                     mobile = browser.new_page(viewport={"width": 390, "height": 844})
                     mobile.goto(url + "/?channel=general", wait_until="domcontentloaded")
                     mobile.wait_for_function(
@@ -124,7 +144,7 @@ def main() -> None:
                     mobile.close()
                 finally:
                     browser.close()
-            print("BROWSER ACCEPTANCE PASS: two channels, visibility windows, title, timezone, mobile")
+            print("BROWSER ACCEPTANCE PASS: two channels, visibility windows, title, languages, About, timezone, mobile")
         finally:
             process.terminate()
             try:

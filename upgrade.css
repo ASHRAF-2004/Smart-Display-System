@@ -119,6 +119,15 @@ html[data-role="editor"] .viewer-only { display:none!important; }
 .media-picker input::file-selector-button { border:0; padding:8px; margin-inline-end:8px; border-radius:6px; background:#381565; color:#fff; }
 .task-dialog progress { width:100%; accent-color:#381565; }
 
+#about-open { font:inherit; color:inherit; text-decoration:underline; text-underline-offset:3px; padding:4px; cursor:pointer; }
+.about-dialog { width:min(440px,calc(100vw - 24px)); margin:auto; padding:0; overflow:hidden; background:var(--app-surface); color:var(--app-text); border:1px solid var(--app-border); border-radius:16px; box-shadow:0 20px 65px #0006; }
+.about-dialog::backdrop { background:var(--app-overlay); }
+.about-brand { background:#210b3e; padding:24px; }
+.about-brand img { width:100%; max-width:300px; height:auto; margin:0 auto; }
+.about-body { padding:24px; display:grid; gap:12px; font-size:14px; line-height:1.6; }
+.about-body a { text-decoration:underline; text-underline-offset:3px; }
+.about-body form { display:flex; justify-content:flex-end; }
+
 /* Manager access is revealed in context instead of occupying every public view. */
 .manager-access-gate { min-height:min(650px,calc(100dvh - 250px)); display:grid; grid-template-columns:minmax(250px,.82fr) minmax(320px,1.18fr); align-items:stretch; overflow:hidden; border:1px solid color-mix(in srgb,var(--app-border) 82%,#6a31ab 18%); border-radius:24px; background:var(--app-surface); }
 .manager-access-visual { position:relative; min-height:430px; display:grid; place-items:center; overflow:hidden; background:linear-gradient(145deg,#210b3e 0%,#381565 58%,#5d2598 100%); }

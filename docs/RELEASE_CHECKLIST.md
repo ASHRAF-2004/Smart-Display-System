@@ -2,6 +2,7 @@
 
 Complete these checks **before** calling a new version production-ready.
 
+- [ ] Bump `__version__` in `app.py`, the README badge and the `?v=` values in `index.html`; add a `CHANGELOG.md` entry. Stay on 0.x.
 - [ ] Clean clone and `python -m pip install -r requirements.txt` on at least one supported host.
 - [ ] Fresh `python scripts/first_run.py` creates an empty task board and no Editors.
 - [ ] App loads with placeholder logo, the configured title and theme.

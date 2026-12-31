@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Smart Display System | Live displays</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
     <!-- Apply the browser-local global theme before styles load to avoid a light-page flash. -->
     <script>
@@ -21,7 +23,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/upgrade.css?v=20260908-global-header-footer-2">
+    <link rel="stylesheet" href="/upgrade.css?v=0.1.0">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -283,7 +285,7 @@
             <!-- Logo & Title -->
             <div class="brand-lockup flex items-center gap-4">
                 <div id="main-logo-container" class="bg-white/10 px-3.5 py-1.5 rounded-xl border border-[#f2b629]/40 flex items-center shadow-lg min-h-[44px]">
-                    <svg id="default-logo-svg" class="h-7 w-auto" role="img" aria-label="Logo placeholder" viewBox="0 0 330 65" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="62" height="48" rx="12" fill="#55417A"/><rect x="14" y="19" width="38" height="25" rx="4" stroke="#FFFFFF" stroke-width="3"/><path d="M24 39L31 31L37 36L44 27" stroke="#FFD166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="79" y="39" fill="#F0EAFB" font-size="25" font-family="Arial,sans-serif" font-weight="700">YOUR LOGO</text></svg>
+                    <svg id="default-logo-svg" class="h-7 w-auto" role="img" aria-label="Logo placeholder" viewBox="0 0 330 65" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="62" height="48" rx="12" fill="#55417A"/><rect x="14" y="19" width="38" height="25" rx="4" stroke="#FFFFFF" stroke-width="3"/><path d="M24 39L31 31L37 36L44 27" stroke="#FFD166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="79" y="39" direction="ltr" fill="currentColor" font-size="25" font-family="Arial,sans-serif" font-weight="700">YOUR LOGO</text></svg>
                     <img id="custom-logo-img" class="h-8 w-auto hidden object-contain" alt="Custom Logo" onerror="resetDefaultLogo()">
                 </div>
                 <div>
@@ -414,7 +416,7 @@
                 <div id="tv-brand-bar" class="bg-gradient-to-r from-[#210b3e] via-[#381565] to-[#16072b] p-6 border-b border-purple-500/30 flex justify-between items-center text-white">
                     <div class="flex items-center gap-4">
                         <div id="tv-logo-container" class="bg-slate-950/90 p-2 rounded-xl border border-[#f2b629]/40 shadow-xl min-h-[48px] flex items-center">
-                            <svg id="tv-default-logo-svg" class="h-7 w-auto" role="img" aria-label="Logo placeholder" viewBox="0 0 330 65" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="62" height="48" rx="12" fill="#55417A"/><rect x="14" y="19" width="38" height="25" rx="4" stroke="#FFFFFF" stroke-width="3"/><path d="M24 39L31 31L37 36L44 27" stroke="#FFD166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="79" y="39" fill="#F0EAFB" font-size="25" font-family="Arial,sans-serif" font-weight="700">YOUR LOGO</text></svg>
+                            <svg id="tv-default-logo-svg" class="h-7 w-auto" role="img" aria-label="Logo placeholder" viewBox="0 0 330 65" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="62" height="48" rx="12" fill="#55417A"/><rect x="14" y="19" width="38" height="25" rx="4" stroke="#FFFFFF" stroke-width="3"/><path d="M24 39L31 31L37 36L44 27" stroke="#FFD166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="79" y="39" direction="ltr" fill="currentColor" font-size="25" font-family="Arial,sans-serif" font-weight="700">YOUR LOGO</text></svg>
                             <img id="tv-custom-logo-img" class="h-9 w-auto hidden object-contain" alt="Custom Logo" onerror="resetDefaultLogo()">
                         </div>
                         <div>
@@ -752,7 +754,18 @@
     branding requirements are intentionally changed by the project owner,
     update this centralized footer explicitly rather than deleting it accidentally.
     -->
-    <footer id="smartdisplay-site-attribution" aria-label="Project footer"><p>© Smart Display System · Open-source digital signage</p></footer>
+    <footer id="smartdisplay-site-attribution" aria-label="Project footer"><p>© Smart Display System · Open-source digital signage · <button type="button" id="about-open" aria-haspopup="dialog">About</button></p></footer>
+
+    <dialog id="about-dialog" class="about-dialog" aria-label="Smart Display System">
+        <div class="about-brand"><img src="/brand/lockup-dark.svg" width="332" height="100" alt="Smart Display System"></div>
+        <div class="about-body">
+            <p id="about-text">Self-hosted digital signage for the screens you already own.</p>
+            <p><span id="about-version-label">Version</span> <strong id="about-version" dir="ltr">–</strong></p>
+            <p id="about-author">Created by Ashraf Ali Hussain Al-Saloul. MIT License.</p>
+            <p><a id="about-source" href="https://github.com/ASHRAF-2004/Smart-Display-System" target="_blank" rel="noopener noreferrer">Source code and documentation</a></p>
+            <form method="dialog"><button id="about-close" class="yu-button">Close</button></form>
+        </div>
+    </dialog>
 
     <!-- Application JavaScript Logic -->
     <script>
@@ -889,6 +902,12 @@
                 editLogoHeading: "Upload Logo",
                 btnUploadLogoFile: "Upload Logo File",
                 btnResetLogo: "Reset Original Logo",
+                aboutLabel: "About",
+                aboutText: "Self-hosted digital signage for the screens you already own.",
+                aboutVersion: "Version",
+                aboutAuthor: "Created by Ashraf Ali Hussain Al-Saloul. MIT License.",
+                aboutSource: "Source code and documentation",
+                aboutClose: "Close",
                 taskDoneStatus: "✅ Completed",
                 taskPendingStatus: "⏳ Pending",
                 rolePlaceholder: "Role (e.g. Sales Lead)",
@@ -908,16 +927,16 @@
             ar: {
                 dir: 'rtl',
                 days: ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"],
-                appTitle: "شاشة العرض الذكية - مكتب Main",
-                appSub: "نظام بث المهام والالتزام التنظيمي المركزي",
+                appTitle: "نظام العرض الذكي",
+                appSub: "مهام وإعلانات مباشرة",
                 tabTv: "واجهة عرض الشاشة TV",
                 tabAdmin: "لوحة التحكم المبسطة",
                 tabSheets: "مزامنة Google Sheets",
                 enterFullscreen: "ملء الشاشة",
                 exitFullscreen: "الخروج من ملء الشاشة",
-                tvStatusBar: "البث المباشر نشط | شاشة مكتب Main بدقة 1080p",
+                tvStatusBar: "معاينة شاشة العرض",
                 tvDayTitlePrefix: "جدول مهام اليوم - ",
-                tvDeptSub: "توجيهات قسم المبيعات والتحضير والموارد البشرية - مكتب Main",
+                tvDeptSub: "الإعلانات والمهام المشتركة",
                 tickerBadge: "تنبيه هام وعاجل",
                 tasksHeader: "قائمة المهام والواجبات اليومية",
                 directivesTitle: "تعليمات الالتزام والأنظمة",
@@ -950,6 +969,12 @@
                 editLogoHeading: "رفع وتغيير الشعار",
                 btnUploadLogoFile: "رفع شعار من الحاسوب",
                 btnResetLogo: "إعادة الشعار الأصلي",
+                aboutLabel: "حول النظام",
+                aboutText: "لوحات عرض رقمية تستضيفها بنفسك على الشاشات التي تملكها.",
+                aboutVersion: "الإصدار",
+                aboutAuthor: "من تطوير أشرف علي حسين الصلول. رخصة MIT.",
+                aboutSource: "الشيفرة المصدرية والتوثيق",
+                aboutClose: "إغلاق",
                 taskDoneStatus: "✅ تم الإنجاز",
                 taskPendingStatus: "⏳ قيد الانتظار",
                 rolePlaceholder: "الدور (مثال: مسؤول المبيعات)",
@@ -969,16 +994,16 @@
             ms: {
                 dir: 'ltr',
                 days: ["Sabtu", "Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat"],
-                appTitle: "Paparan Penyiaran Pintar - Pejabat Main",
-                appSub: "Sistem Paparan Tugasan & Kepatuhan Pusat",
+                appTitle: "Sistem Paparan Pintar",
+                appSub: "Tugasan dan pengumuman langsung",
                 tabTv: "Paparan Skrin TV",
                 tabAdmin: "Panel Kawalan Mudah",
                 tabSheets: "Integrasi Google Sheets",
                 enterFullscreen: "Skrin Penuh",
                 exitFullscreen: "Keluar Skrin Penuh",
-                tvStatusBar: "Siaran TV Aktif | Simulasi Skrin 1080p Pejabat Main",
+                tvStatusBar: "Pratonton paparan TV",
                 tvDayTitlePrefix: "Jadual Hari Ini - ",
-                tvDeptSub: "Arahan Jualan, Penyediaan & HR - Pejabat Main",
+                tvDeptSub: "Pengumuman dan tugasan bersama",
                 tickerBadge: "PENGUMUMAN SEGERA",
                 tasksHeader: "Tugasan & Kewajipan Dijadualkan",
                 directivesTitle: "Arahan Kepatuhan",
@@ -1011,6 +1036,12 @@
                 editLogoHeading: "Muat Naik Logo",
                 btnUploadLogoFile: "Muat Naik Logo Dari Komputer",
                 btnResetLogo: "Set Semula Logo Asal",
+                aboutLabel: "Perihal",
+                aboutText: "Papan tanda digital hos sendiri untuk skrin yang anda sudah miliki.",
+                aboutVersion: "Versi",
+                aboutAuthor: "Dicipta oleh Ashraf Ali Hussain Al-Saloul. Lesen MIT.",
+                aboutSource: "Kod sumber dan dokumentasi",
+                aboutClose: "Tutup",
                 taskDoneStatus: "✅ Selesai",
                 taskPendingStatus: "⏳ Dalam Proses",
                 rolePlaceholder: "Peranan (Cth: Ketua Jualan)",
@@ -1225,7 +1256,7 @@
                 });
             });
 
-            safeSetText('txt-app-title', t.appTitle);
+            safeSetText('txt-app-title', window.siteName || t.appTitle);
             safeSetText('txt-app-subtitle', t.appSub);
             safeSetText('txt-tab-tv', t.tabTv);
             safeSetText('txt-tab-admin', t.tabAdmin);
@@ -1266,6 +1297,12 @@
             safeSetText('txt-edit-logo-heading', t.editLogoHeading);
             safeSetText('btn-upload-logo-file', t.btnUploadLogoFile);
             safeSetText('btn-reset-logo', t.btnResetLogo);
+            safeSetText('about-open', t.aboutLabel);
+            safeSetText('about-text', t.aboutText);
+            safeSetText('about-version-label', t.aboutVersion);
+            safeSetText('about-author', t.aboutAuthor);
+            safeSetText('about-source', t.aboutSource);
+            safeSetText('about-close', t.aboutClose);
 
             const deptSelect = document.getElementById('task-dept');
             if (deptSelect && t.deptOptions) {
@@ -2169,6 +2206,7 @@
             const applySettings = data => {
                 if (!data || typeof data !== 'object') return;
                 if (typeof data.siteName === 'string' && data.siteName.trim()) {
+                    window.siteName = data.siteName;
                     safeSetText('txt-app-title', data.siteName);
                     document.title = data.siteName;
                 }
@@ -2452,6 +2490,6 @@
             }, { once: true });
         })();
     </script>
-    <script src="/upgrade.js?v=20260908-global-header-footer-2"></script>
+    <script src="/upgrade.js?v=0.1.0"></script>
 </body>
 </html>

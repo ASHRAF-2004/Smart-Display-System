@@ -11,6 +11,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -24,6 +25,7 @@ class IsolatedInstance(unittest.TestCase):
         cls.root = Path(cls.workspace.name)
         for name in ("app.py", "security.py", "index.html", "upgrade.js", "upgrade.css"):
             shutil.copy2(SOURCE / name, cls.root / name)
+        shutil.copytree(SOURCE / "assets", cls.root / "assets")
         (cls.root / "scripts").mkdir()
         shutil.copy2(SOURCE / "scripts/first_run.py", cls.root / "scripts/first_run.py")
         command = [sys.executable, str(cls.root / "scripts/first_run.py"),
@@ -77,7 +79,7 @@ class IsolatedInstance(unittest.TestCase):
         self.assertEqual(data["timeZone"], "Europe/London")
         self.assertTrue(all(not items for items in data["tasks"].values()))
         self.assertFalse(data["supervisors"])
-        with sqlite3.connect(self.root / ".data/smartdisplay.db") as database:
+        with closing(sqlite3.connect(self.root / ".data/smartdisplay.db")) as database:
             self.assertEqual(database.execute("select count(*) from authorized_users").fetchone()[0], 0)
             self.assertEqual(database.execute("pragma integrity_check").fetchone()[0], "ok")
 
@@ -97,8 +99,24 @@ class IsolatedInstance(unittest.TestCase):
                     urllib.request.urlopen(self.url + path, timeout=5)
                 self.assertEqual(failure.exception.code, 404)
 
+    def test_version_and_brand_files_are_served(self):
+        _, health = self.get("/api/health")
+        self.assertRegex(health["version"], r"^0\.\d+\.\d+$")
+        for path, content_type in (("/favicon.ico", "image/x-icon"), ("/favicon.svg", "image/svg+xml"),
+                                   ("/brand/lockup-dark.svg", "image/svg+xml")):
+            with self.subTest(path=path):
+                with urllib.request.urlopen(self.url + path, timeout=5) as response:
+                    self.assertEqual(response.headers["Content-Type"], content_type)
+                    self.assertEqual(response.headers["Server"].split()[0], "smartdisplay-app/" + health["version"])
+                    self.assertTrue(response.read())
+        for path in ("/assets/brand/README.md", "/brand/../app.py", "/brand/tokens.json"):
+            with self.subTest(path=path):
+                with self.assertRaises(urllib.error.HTTPError) as failure:
+                    urllib.request.urlopen(self.url + path, timeout=5)
+                self.assertEqual(failure.exception.code, 404)
+
     def test_visibility_columns_and_snapshot(self):
-        with sqlite3.connect(self.root / ".data/smartdisplay.db") as database:
+        with closing(sqlite3.connect(self.root / ".data/smartdisplay.db")) as database:
             columns = {row[1] for row in database.execute("pragma table_info(tasks)")}
             self.assertIn("visible_from_utc", columns)
             self.assertIn("visible_until_utc", columns)

@@ -1,6 +1,7 @@
 """Small repository smoke checks. Browser and Google flows need separate testing."""
 import ast
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -16,6 +17,26 @@ class RepositorySmoke(unittest.TestCase):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("YOUR LOGO", page)
         self.assertNotIn("your-uni.com", page.lower())
+
+    def test_no_leftover_office_name_in_translations(self):
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("مكتب Main", page)
+        self.assertNotIn("Pejabat Main", page)
+
+    def test_version_is_consistent(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        version = re.search(r'^__version__ = "(.+)"$', source, re.M).group(1)
+        self.assertIn(f"## {version} ", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        for name in ("upgrade.js", "upgrade.css"):
+            self.assertIn(f"/{name}?v={version}", page)
+        self.assertIn(f"Version-{version}-", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_brand_artwork_does_not_depend_on_fonts(self):
+        artwork = list((ROOT / "assets/brand").glob("*.svg"))
+        self.assertTrue(artwork)
+        for path in artwork:
+            self.assertNotRegex(path.read_text(encoding="utf-8"), "<text|font-family")
 
     def test_no_default_staff_accounts(self):
         import sys
