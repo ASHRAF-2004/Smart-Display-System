@@ -1,6 +1,7 @@
 """Isolated smoke coverage for first-run, HTTP security and scheduling data."""
 import json
 import os
+import re
 import shutil
 import socket
 import sqlite3
@@ -11,6 +12,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -114,6 +116,42 @@ class IsolatedInstance(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as failure:
                     urllib.request.urlopen(self.url + path, timeout=5)
                 self.assertEqual(failure.exception.code, 404)
+
+    def test_page_styles_and_fonts_come_from_this_server(self):
+        def fetch(path):
+            self.assertTrue(path.startswith("/"), f"external resource: {path}")
+            with urllib.request.urlopen(self.url + path, timeout=5) as response:
+                return response.headers["Content-Type"], response.read()
+
+        page = fetch("/")[1].decode()
+        linked = re.findall(r'<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"', page)
+        self.assertIn("/tailwind.css", [path.split("?")[0] for path in linked])
+        fonts = []
+        for path in linked:
+            content_type, body = fetch(path)
+            if content_type.startswith("text/css"):
+                self.assertNotIn(b"@import", body)
+                fonts += re.findall(r'url\("?([^")]+)"?\)', body.decode())
+        self.assertTrue(fonts)
+        for path in fonts:
+            content_type, body = fetch(path)
+            self.assertEqual((content_type, body[:4]), ("font/woff2", b"wOF2"))
+
+    def test_unchanged_static_file_is_not_sent_again(self):
+        with urllib.request.urlopen(self.url + "/tailwind.css", timeout=5) as response:
+            etag = response.headers["ETag"]
+        request = urllib.request.Request(self.url + "/tailwind.css", headers={"If-None-Match": etag})
+        with self.assertRaises(urllib.error.HTTPError) as answer:
+            urllib.request.urlopen(request, timeout=5)
+        self.assertEqual(answer.exception.code, 304)
+        self.assertFalse(answer.exception.read())
+
+    def test_many_screens_can_load_at_once(self):
+        def load(_):
+            with urllib.request.urlopen(self.url + "/icons.css", timeout=10) as response:
+                return response.status
+        with ThreadPoolExecutor(60) as screens:
+            self.assertEqual(set(screens.map(load, range(300))), {200})
 
     def test_visibility_columns_and_snapshot(self):
         with closing(sqlite3.connect(self.root / ".data/smartdisplay.db")) as database:

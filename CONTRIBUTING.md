@@ -31,6 +31,25 @@ For frontend changes, check the actual UI in a browser at mobile and TV sizes, b
 
 See [testing](docs/testing.md) for the verification scope and limitations. Report what ran, what passed and any unavailable tests. Do not claim CI or production validation that you have not observed.
 
+### Styles, icons and fonts
+
+The page must work without internet access, so it loads nothing from third-party hosts except Google sign-in. Running the app needs only Python; the two generators below are for development.
+
+After using a new Tailwind class in `index.html` or `upgrade.js`, regenerate the stylesheet with Node. CI fails when it is out of date.
+
+```bash
+npx tailwindcss@3.4.17 --no-autoprefixer -o assets/tailwind.css
+```
+
+After using a new Font Awesome icon, download the 6.5.1 package with `npm pack @fortawesome/fontawesome-free@6.5.1`, unpack it outside the repository and rebuild the subset. A test fails when an icon is missing.
+
+```bash
+python -m pip install fonttools brotli
+python scripts/build_icons.py path/to/unpacked/package
+```
+
+A new file must also be added to `STATIC_FILES` in `app.py`; nothing else is served.
+
 ## Pull requests
 
 Describe the problem, implementation, relevant screenshots/API behavior, regression risks, test commands and outcomes. Contributors own the review of AI-assisted code and its claims. A draft PR is fine for early feedback. Never check real staff identities, secrets, private databases or user media into the repository.

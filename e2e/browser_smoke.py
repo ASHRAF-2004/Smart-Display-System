@@ -1,4 +1,4 @@
-"""Real Chromium smoke verification for brand-neutral TV, channels and visibility."""
+"""Real Chromium smoke verification for the TV, channels and visibility, without internet access."""
 from __future__ import annotations
 import json
 import shutil
@@ -18,6 +18,59 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
+GOOGLE_SIGN_IN = "https://accounts.google.com/gsi/client"
+
+APPEARANCE_PROBLEMS = """async language => {
+    await document.fonts.ready;
+    const problems = [], faces = [...document.fonts];
+    const loaded = new Set(faces.filter(f => f.status === 'loaded').map(f => f.family.replaceAll('"', '')));
+    for (const family of ['Plus Jakarta Sans', 'Smart Display Icons Solid', ...(language === 'ar' ? ['Cairo'] : [])])
+        if (!loaded.has(family)) problems.push('font not loaded: ' + family);
+    for (const icon of document.querySelectorAll('i[class*="fa-"]'))
+        if (getComputedStyle(icon, '::before').content === 'none') problems.push('icon missing: ' + icon.className);
+    if (getComputedStyle(document.getElementById('app-main')).maxWidth !== '1280px') problems.push('Tailwind styles missing');
+    if (document.documentElement.scrollWidth > window.innerWidth) problems.push('horizontal overflow');
+    return problems;
+}"""
+
+
+def open_page(browser, url: str, width: int, height: int):
+    """Open a page that can reach only this server; return it with its list of failures."""
+    page = browser.new_page(viewport={"width": width, "height": height})
+    failures = []
+    page.route(lambda target: not target.startswith(url), lambda route: route.abort())
+    page.on("requestfailed", lambda request: None if request.url == GOOGLE_SIGN_IN
+            else failures.append(f"{request.url}: {request.failure}"))
+    page.on("response", lambda response: failures.append(f"{response.url}: HTTP {response.status}")
+            if response.status >= 400 else None)
+    page.on("pageerror", lambda error: failures.append(str(error)))
+    return page, failures
+
+
+def check_appearance(browser, url: str) -> None:
+    for width, height in ((320, 700), (1440, 900), (1920, 1080)):
+        page, failures = open_page(browser, url, width, height)
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_selector(".tv-card[data-task-id]", timeout=12000)
+        for language in ("en", "ar", "ms"):
+            for theme in ("dark", "light"):
+                page.evaluate("([language, theme]) => { setLanguage(language); applyTheme(theme); }",
+                              [language, theme])
+                for view in ("tv", "about", "admin"):
+                    if view == "about":
+                        page.locator("#about-open").click()
+                    else:
+                        page.evaluate("view => switchView(view)", view)
+                    if view == "admin":
+                        page.get_by_text("Google sign-in could not load").wait_for(timeout=5000)
+                    name = f"{width}-{language}-{theme}-{view}"
+                    problems = page.evaluate(APPEARANCE_PROBLEMS, language) + failures
+                    page.screenshot(path=str(ARTIFACTS / f"offline-{name}.png"), full_page=view != "about")
+                    if problems:
+                        raise AssertionError(f"{name}: {problems}")
+                    if view == "about":
+                        page.locator("#about-close").click()
+        page.close()
 
 
 def main() -> None:
@@ -29,7 +82,8 @@ def main() -> None:
         (workspace / "scripts").mkdir()
         shutil.copy2(ROOT / "scripts/first_run.py", workspace / "scripts/first_run.py")
         subprocess.run([sys.executable, str(workspace / "scripts/first_run.py"),
-                        "--site-name", "Demo Display", "--timezone", "America/New_York"],
+                        "--site-name", "Demo Display", "--timezone", "America/New_York",
+                        "--google-client-id", "123-test.apps.googleusercontent.com"],
                        check=True, cwd=workspace, capture_output=True)
         now = datetime.now(timezone.utc)
         start = (now - timedelta(days=1)).isoformat()
@@ -79,9 +133,7 @@ def main() -> None:
                         ("general", "General active", ["Lobby active", "Not started", "Already expired"]),
                         ("lobby", "Lobby active", ["General active", "Not started", "Already expired"]),
                     ]:
-                        page = browser.new_page(viewport={"width": 1440, "height": 900})
-                        errors = []
-                        page.on("pageerror", lambda error: errors.append(str(error)))
+                        page, failures = open_page(browser, url, 1440, 900)
                         page.goto(url + "/?channel=" + channel, wait_until="domcontentloaded")
                         try:
                             page.wait_for_function(
@@ -91,7 +143,7 @@ def main() -> None:
                             print("BROWSER DIAGNOSTICS", json.dumps({
                                 "url": page.url,
                                 "title": page.title(),
-                                "javascriptErrors": errors,
+                                "failures": failures,
                                 "pageState": page.evaluate("""() => ({
                                     currentView: typeof currentView !== 'undefined' ? currentView : 'undefined',
                                     selectedDay: typeof selectedOperationalDay !== 'undefined' ? selectedOperationalDay : 'undefined',
@@ -111,11 +163,11 @@ def main() -> None:
                         if page.title() != "Demo Display":
                             raise AssertionError("Configured site title not applied")
                         page.screenshot(path=str(ARTIFACTS / f"screen-{channel}.png"), full_page=True)
-                        if errors:
-                            raise AssertionError(f"Browser JavaScript errors: {errors}")
+                        if failures:
+                            raise AssertionError(f"Failed requests or JavaScript errors: {failures}")
                         page.close()
 
-                    page = browser.new_page(viewport={"width": 1440, "height": 900})
+                    page, _ = open_page(browser, url, 1440, 900)
                     page.goto(url, wait_until="domcontentloaded")
                     page.wait_for_function("document.title==='Demo Display'", timeout=12000)
                     for language in ("ar", "ms", "en"):
@@ -133,7 +185,7 @@ def main() -> None:
                         raise AssertionError("About window did not close")
                     page.close()
 
-                    mobile = browser.new_page(viewport={"width": 390, "height": 844})
+                    mobile, _ = open_page(browser, url, 390, 844)
                     mobile.goto(url + "/?channel=general", wait_until="domcontentloaded")
                     mobile.wait_for_function(
                         "()=>document.querySelector('#tv-tasks-container')?.textContent.includes('General active')",
@@ -142,9 +194,12 @@ def main() -> None:
                         raise AssertionError("Horizontal overflow on mobile")
                     mobile.screenshot(path=str(ARTIFACTS / "mobile.png"), full_page=True)
                     mobile.close()
+
+                    check_appearance(browser, url)
                 finally:
                     browser.close()
-            print("BROWSER ACCEPTANCE PASS: two channels, visibility windows, title, languages, About, timezone, mobile")
+            print("BROWSER ACCEPTANCE PASS: two channels, visibility windows, title, languages, About, timezone, mobile, "
+                  "appearance without internet access")
         finally:
             process.terminate()
             try:

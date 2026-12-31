@@ -11,6 +11,12 @@ python -m unittest discover -s tests -v
 
 These cover Python syntax and isolated smoke behavior. Passing them **does not** certify real Google sign-in, browser layout, tunnel operation or production security.
 
+The browser check needs `playwright` and its Chromium build. It blocks every host except the local server, then checks the TV view, Admin sign-in panel and About window in three languages, both themes and at 320, 1440 and 1920 px. Screenshots go to `artifacts/`.
+
+```bash
+python e2e/browser_smoke.py
+```
+
 ## Manual / browser integration checks
 
 Use an isolated test instance and test data, not a live organization's records.

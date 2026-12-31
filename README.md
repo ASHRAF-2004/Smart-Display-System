@@ -9,7 +9,7 @@
 
 Self-hosted digital signage for offices, schools, labs and shared spaces. Publish tasks, announcements, images and short videos from a protected admin panel; TV and browser viewers update automatically.
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white) ![SSE](https://img.shields.io/badge/Live-SSE-6D28D9) ![License](https://img.shields.io/badge/License-MIT-16a34a) ![Version](https://img.shields.io/badge/Version-0.1.0-381565)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white) ![SSE](https://img.shields.io/badge/Live-SSE-6D28D9) ![License](https://img.shields.io/badge/License-MIT-16a34a) ![Version](https://img.shields.io/badge/Version-0.1.1-381565)
 
 [Getting started](#quick-start) · [Features](#features) · [Architecture](docs/architecture.mermaid) · [Requirements](docs/REQUIREMENTS.md) · [Changelog](CHANGELOG.md) · [Contributing](#contributing)
 
@@ -42,12 +42,13 @@ No separate database server, no mandatory container platform, and no paid cloud 
 | Optional show-from / show-until visibility windows | Available; independent of due dates |
 | Configurable instance timezone (IANA) | Available; defaults to UTC |
 | Day/Night themes and responsive interfaces | Available |
+| Styles, icons and fonts served by the app; viewing needs no internet access | Available |
 | Global selected weekday | Available |
 | Multiple TV channels via `?channel=lobby` | Available, same backend and global selected weekday |
 | Custom uploaded logo and configurable display name | Available |
 | Recurring tasks and distinct display/expiry schedule | Planned |
 | Per-screen playlists and remote fleet monitoring | Planned |
-| Offline signage playback | Planned |
+| Playback while the app server is unreachable | Planned |
 
 Existing and future requirements are tracked separately in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md). For comparisons with established digital-signage projects and prioritized gaps, see the [landscape analysis](docs/COMPARISON.md). Do not confuse a task's **due date** with when an announcement disappears: a visibility end-time can now hide a notice from the TV without deleting its task record. Recurring tasks and per-display playlists remain unimplemented.
 
@@ -141,7 +142,11 @@ security.py             Google identity, sessions, media, deadlines
 index.html              Browser UI, TV view and management panels
 upgrade.js              Management dialogs and adaptive TV rendering
 upgrade.css             Responsive styles and themes
+tailwind.config.js      Colours and fonts for the generated stylesheet
 scripts/first_run.py    Initial instance setup
+scripts/build_icons.py  Rebuilds the icon subset (development only)
+assets/tailwind.css     Generated utility styles
+assets/icons/, fonts/   Icon subset and text fonts, with licenses
 assets/brand/           Product mark, favicon, wordmark, colours
 tests/                  Isolated smoke tests
 docs/                   Architecture, setup, verification, requirements
@@ -171,3 +176,12 @@ These are proposals, **not shipped features**. See [requirements](docs/REQUIREME
 ## License
 
 MIT. See [LICENSE](LICENSE). Project authorship and copyright are separate from the branding configured by each installation.
+
+Bundled third-party files keep their own licenses:
+
+| Files | Source | License |
+| --- | --- | --- |
+| `assets/tailwind.css` | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 3.4.17 | MIT |
+| `assets/icons/` | Subset of [Font Awesome Free](https://fontawesome.com) 6.5.1 | [Icons CC BY 4.0, fonts OFL 1.1, code MIT](assets/icons/LICENSE.txt) |
+| `assets/fonts/cairo-*` | [Cairo](https://github.com/Gue3bara/Cairo) | [OFL 1.1](assets/fonts/OFL-Cairo.txt) |
+| `assets/fonts/plus-jakarta-sans-*` | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | [OFL 1.1](assets/fonts/OFL-PlusJakartaSans.txt) |

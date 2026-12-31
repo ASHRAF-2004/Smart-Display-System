@@ -28,9 +28,21 @@ class RepositorySmoke(unittest.TestCase):
         version = re.search(r'^__version__ = "(.+)"$', source, re.M).group(1)
         self.assertIn(f"## {version} ", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
         page = (ROOT / "index.html").read_text(encoding="utf-8")
-        for name in ("upgrade.js", "upgrade.css"):
+        for name in ("upgrade.js", "upgrade.css", "tailwind.css", "fonts.css", "icons.css"):
             self.assertIn(f"/{name}?v={version}", page)
         self.assertIn(f"Version-{version}-", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_every_icon_used_is_in_the_subset(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from build_icons import used_icons
+        styles = used_icons()
+        rules = (ROOT / "assets/icons/icons.css").read_text(encoding="utf-8")
+        self.assertIn("fa-moon", styles["solid"])
+        for style, icons in styles.items():
+            self.assertIn(f".fa-{style} {{ font-family:", rules)
+            for icon in icons:
+                self.assertIn(f".{icon}::before", rules, "run scripts/build_icons.py")
 
     def test_brand_artwork_does_not_depend_on_fonts(self):
         artwork = list((ROOT / "assets/brand").glob("*.svg"))
