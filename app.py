@@ -6,6 +6,7 @@ changes. Project-local Google authentication and Pillow validate identity/media.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import queue
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import security
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 DB_PATH = ROOT / ".data" / "smartdisplay.db"
 LOG_PATH = ROOT / ".logs" / "application-server.log"
 SOURCE_FILE = ROOT / "index.html"
@@ -34,6 +35,19 @@ STATIC_FILES = {
     "/favicon.ico": ("assets/brand/favicon.ico", "image/x-icon"),
     "/favicon.svg": ("assets/brand/favicon.svg", "image/svg+xml"),
     "/brand/lockup-dark.svg": ("assets/brand/lockup-dark.svg", "image/svg+xml"),
+    "/tailwind.css": ("assets/tailwind.css", "text/css; charset=utf-8"),
+    "/fonts.css": ("assets/fonts/fonts.css", "text/css; charset=utf-8"),
+    "/fonts/cairo-arabic.woff2": ("assets/fonts/cairo-arabic.woff2", "font/woff2"),
+    "/fonts/cairo-latin-ext.woff2": ("assets/fonts/cairo-latin-ext.woff2", "font/woff2"),
+    "/fonts/cairo-latin.woff2": ("assets/fonts/cairo-latin.woff2", "font/woff2"),
+    "/fonts/plus-jakarta-sans-cyrillic-ext.woff2": ("assets/fonts/plus-jakarta-sans-cyrillic-ext.woff2", "font/woff2"),
+    "/fonts/plus-jakarta-sans-latin-ext.woff2": ("assets/fonts/plus-jakarta-sans-latin-ext.woff2", "font/woff2"),
+    "/fonts/plus-jakarta-sans-latin.woff2": ("assets/fonts/plus-jakarta-sans-latin.woff2", "font/woff2"),
+    "/fonts/plus-jakarta-sans-vietnamese.woff2": ("assets/fonts/plus-jakarta-sans-vietnamese.woff2", "font/woff2"),
+    "/icons.css": ("assets/icons/icons.css", "text/css; charset=utf-8"),
+    "/icons/brands.woff2": ("assets/icons/brands.woff2", "font/woff2"),
+    "/icons/regular.woff2": ("assets/icons/regular.woff2", "font/woff2"),
+    "/icons/solid.woff2": ("assets/icons/solid.woff2", "font/woff2"),
 }
 DAYS = ("Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
 PRIORITIES = ("Normal", "Important", "Urgent")
@@ -322,9 +336,15 @@ class Handler(BaseHTTPRequestHandler):
             elif path in STATIC_FILES:
                 filename, content_type = STATIC_FILES[path]
                 body = (ROOT / filename).read_bytes()
-                self.send_response(200)
-                self.send_header('Content-Type', content_type)
+                etag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
+                fresh = etag in self.headers.get('If-None-Match', '')
+                self.send_response(304 if fresh else 200)
                 self.send_header('Cache-Control', 'no-cache')
+                self.send_header('ETag', etag)
+                if fresh:
+                    self.end_headers()
+                    return
+                self.send_header('Content-Type', content_type)
                 self.send_header('Content-Length', str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -517,13 +537,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "server error"}, 500)
 
 
+class Server(ThreadingHTTPServer):
+    # The default backlog of 5 resets connections when several screens load the page at once.
+    request_queue_size = 128
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", action="version", version=f"Smart Display System {__version__}")
     parser.add_argument("--port", type=int, default=8787)
     args = parser.parse_args()
     initialise_database()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server = Server(("127.0.0.1", args.port), Handler)
     logging.info("application server started address=127.0.0.1:%d", args.port)
     try:
         server.serve_forever(poll_interval=0.5)

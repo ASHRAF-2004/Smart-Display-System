@@ -3,6 +3,7 @@
 The [architecture.mermaid](architecture.mermaid) diagram shows selected components and data flows.
 
 - `index.html`, `upgrade.js`, `upgrade.css` own browser presentation and editing.
+- `assets/tailwind.css`, `assets/icons` and `assets/fonts` hold the generated styles, icon subset and fonts. The page loads nothing else, apart from Google sign-in for Editors.
 - `app.py` owns HTTP routes, authoritative SQLite business data and revisioned SSE updates.
 - `security.py` owns Google token validation, local allowlist, session cookies, CSRF, deadlines and media validation.
 - `.data/smartdisplay.db` stores tasks, settings, authorization and media metadata.

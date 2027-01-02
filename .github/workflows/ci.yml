@@ -22,6 +22,10 @@ jobs:
         run: |
           node --check upgrade.js
           python scripts/check_inline_js.py
+      - name: Tailwind stylesheet matches the markup
+        run: |
+          npx --yes tailwindcss@3.4.17 --no-autoprefixer -o assets/tailwind.css
+          git diff --exit-code assets/tailwind.css
 
   browser:
     # The pinned Playwright does not support newer Ubuntu images.
